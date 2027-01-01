@@ -27,7 +27,7 @@ if 'password_correct' not in st.session_state or st.session_state["password_corr
     st.stop()
 
 if "openai_model" not in st.session_state:
-    st.session_state["openai_model"] = "gpt-4o-mini"  #Original: "gpt-4-0125-preview"
+    st.session_state["openai_model"] = "gpt-6-luna"  #Original: "gpt-4-0125-preview"
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -120,7 +120,8 @@ def start_feedback():
         if "{Generated}" in message['content']:
             # Senden der bisherigen Messages an die OpenAI API
             response = client.chat.completions.create(
-                model="gpt-3.5-turbo-16k",
+                model=st.session_state["openai_model"],
+                reasoning_effort="none",
                 messages=[
                     {"role": m["role"], "content": m["content"]}
                     for m in st.session_state.messages
@@ -261,7 +262,9 @@ if prompt := st.chat_input(st.session_state.chat_input_placeholder):
                     {"role": m["role"], "content": m["content"]}
                     for m in st.session_state.messages
                 ],
-                stream=True, frequency_penalty=0.2, presence_penalty=0.4, temperature=1.1
+                stream=True,
+                # GPT-6 akzeptiert temperature nur ohne Denkphase (reasoning_effort="none").
+                reasoning_effort="none", temperature=1.1
         ):
             full_response += (response.choices[0].delta.content or "")
             message_placeholder.markdown(full_response + "▌")
